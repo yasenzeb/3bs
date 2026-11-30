@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Drone Bench APK</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #0d1117; color: #e6edf3; font-family: sans-serif; padding: 12px; }
+  h1 { text-align: center; color: #58a6ff; font-size: 1.2rem; margin-bottom: 8px; }
+
+  #statusBar { text-align: center; font-size: 0.85rem; color: #8b949e; margin-bottom: 10px; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #da3633; margin-left: 6px; vertical-align: middle; }
+  .dot.on { background: #3fb950; }
+
+  .card { background: #161b22; border: 1px solid #30363d; border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+  .card h2 { font-size: 0.88rem; color: #8b949e; margin-bottom: 8px; border-bottom: 1px solid #21262d; padding-bottom: 5px; }
+
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  select {
+    flex: 1; padding: 10px; border-radius: 6px; border: 1px solid #30363d;
+    background: #0d1117; color: #e6edf3; font-size: 0.9rem;
+  }
+  button {
+    padding: 11px 14px; border: none; border-radius: 6px;
+    font-size: 0.9rem; font-weight: bold; color: #fff; cursor: pointer;
+  }
+  button:disabled { opacity: 0.4; }
+  .btn-refresh { background: #30363d; }
+  .btn-conn    { background: #238636; width: 100%; margin-top: 8px; }
+  .btn-conn.disc { background: #da3633; }
+  .btn-arm     { background: #1f6feb; flex: 1; }
+  .btn-disarm  { background: #da3633; flex: 1; }
+  .btn-cal     { background: #6e40c9; width: 100%; margin-top: 8px; }
+  .btn-m       { background: #21262d; border: 1px solid #388bfd; flex: 1; min-width: 65px; }
+
+  #horizonWrap {
+    position: relative; width: 140px; height: 140px; border-radius: 50%;
+    overflow: hidden; border: 3px solid #388bfd; margin: 0 auto 8px;
+  }
+  #sky { position: absolute; width: 100%; height: 200%; background: #1a6fbd; transform-origin: center top; }
+  #ground { position: absolute; bottom: 0; width: 100%; height: 50%; background: #7a4a1e; }
+  #hline { position: absolute; top: 50%; width: 100%; height: 2px; background: #fff; }
+  #cross { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 36px; height: 2px; background: #f0a500; }
+
+  .angles { display: flex; justify-content: space-around; font-size: 0.85rem; color: #8b949e; }
+  .angles b { color: #e6edf3; }
+
+  .thr-val { text-align: center; font-size: 1.4rem; font-weight: bold; color: #58a6ff; }
+  input[type=range] { width: 100%; height: 34px; accent-color: #388bfd; margin: 6px 0; }
+
+  #log {
+    background: #0d1117; border: 1px solid #21262d; border-radius: 6px;
+    height: 130px; overflow-y: auto; padding: 6px; font-family: monospace; font-size: 0.75rem; line-height: 1.4;
+  }
+  .ok { color: #3fb950; } .err { color: #f85149; } .info { color: #58a6ff; }
+</style>
+</head>
+<body>
+
+<h1>🚁 Drone Bench (Bluetooth)</h1>
+<div id="statusBar"><span class="dot" id="dot"></span><span id="st">غير متصل</span></div>
+
+<div class="card">
+  <h2>الاتصال بالبلوتوث (HC-05 / HC-06)</h2>
+  <div class="row">
+    <select id="devSel"></select>
+    <button class="btn-refresh" onclick="loadDevices()">🔄</button>
+  </div>
+  <button class="btn-conn" id="btnConn" onclick="toggleConnect()">🔌 اتصال</button>
+</div>
+
+<div class="card">
+  <h2>التحكم</h2>
+  <div class="row">
+    <button class="btn-arm"    id="bArm" onclick="send('ARM')" disabled>✅ ARM</button>
+    <button class="btn-disarm" id="bDis" onclick="send('DISARM')" disabled>🛑 DISARM</button>
+  </div>
+  <button class="btn-cal" id="bCal" onclick="send('CAL')" disabled>🔧 معايرة MPU</button>
+</div>
+
+<div class="card">
+  <h2>الأفق الاصطناعي</h2>
+  <div id="horizonWrap">
+    <div id="sky"></div><div id="ground"></div><div id="hline"></div><div id="cross"></div>
+  </div>
+  <div class="angles">
+    <span>Roll: <b id="vR">0.0°</b></span>
+    <span>Pitch: <b id="vP">0.0°</b></span>
+    <span>Yaw: <b id="vY">0.0</b></span>
+  </div>
+</div>
+
+<div class="card">
+  <h2>الثروتل واختبار الموتورات</h2>
+  <div class="thr-val" id="tVal">0</div>
+  <input type="range" id="slider" min="0" max="180" value="0" oninput="onThr(this.value)" disabled>
+  <div class="row" style="margin-top:8px">
+    <button class="btn-m" id="m1" onclick="send('TEST1')" disabled>M1</button>
+    <button class="btn-m" id="m2" onclick="send('TEST2')" disabled>M2</button>
+    <button class="btn-m" id="m3" onclick="send('TEST3')" disabled>M3</button>
+    <button class="btn-m" id="m4" onclick="send('TEST4')" disabled>M4</button>
+  </div>
+</div>
+
+<div class="card">
+  <h2>السجل</h2>
+  <div id="log"></div>
+</div>
+
+<script>
+let connected = false;
+let thrTimer = null;
+
+function loadDevices() {
+  const sel = document.getElementById('devSel');
+  sel.innerHTML = '';
+  if (typeof AndroidBT === 'undefined') {
+    sel.innerHTML = '<option value="">افتح من تطبيق الأندرويد</option>';
+    return;
+  }
+  const list = JSON.parse(AndroidBT.getPairedDevices() || '[]');
+  if (list.length === 0) {
+    sel.innerHTML = '<option value="">مفيش أجهزة مقترنة — اقترن بـ HC-05 الأول</option>';
+    return;
+  }
+  let hcIdx = 0;
+  list.forEach((d, i) => {
+    const opt = document.createElement('option');
+    opt.value = d.address;
+    opt.textContent = d.name + ' (' + d.address + ')';
+    if (/hc-05|hc-06|bt/i.test(d.name)) hcIdx = i;
+    sel.appendChild(opt);
+  });
+  sel.selectedIndex = hcIdx;
+}
+
+function toggleConnect() {
+  if (typeof AndroidBT === 'undefined') return;
+  if (connected) {
+    AndroidBT.disconnect();
+    return;
+  }
+  const addr = document.getElementById('devSel').value;
+  if (!addr) { addLog('اختار جهاز الأول (أو اضغط 🔄)', 'err'); return; }
+  document.getElementById('st').textContent = 'جاري الاتصال...';
+  AndroidBT.connect(addr);
+}
+
+window.onBtStatus = function(ok, msg) {
+  connected = ok;
+  document.getElementById('dot').className = 'dot' + (ok ? ' on' : '');
+  document.getElementById('st').textContent = msg || (ok ? 'متصل' : 'غير متصل');
+  const bc = document.getElementById('btnConn');
+  bc.textContent = ok ? '⏏ قطع الاتصال' : '🔌 اتصال';
+  bc.className = 'btn-conn' + (ok ? ' disc' : '');
+  ['bArm','bDis','bCal','m1','m2','m3','m4'].forEach(id => {
+    document.getElementById(id).disabled = !ok;
+  });
+  document.getElementById('slider').disabled = !ok;
+  addLog(msg, ok ? 'ok' : 'err');
+};
+
+window.onBtLine = function(line) {
+  if (line.startsWith('ANG:')) {
+    const p = line.slice(4).split(',');
+    const r = parseFloat(p[0]) || 0;
+    const pi = parseFloat(p[1]) || 0;
+    const y = parseFloat(p[2]) || 0;
+    document.getElementById('vR').textContent = r.toFixed(1) + '°';
+    document.getElementById('vP').textContent = pi.toFixed(1) + '°';
+    document.getElementById('vY').textContent = y.toFixed(1);
+    document.getElementById('sky').style.transform = `rotate(${-r}deg) translateY(${pi * 1.2}px)`;
+  } else if (line.startsWith('OK:')) {
+    addLog(line, 'ok');
+  } else if (line.startsWith('ERR:') || line.startsWith('WARN:')) {
+    addLog(line, 'err');
+  } else if (line) {
+    addLog(line, 'info');
+  }
+};
+
+function send(cmd) {
+  if (typeof AndroidBT === 'undefined' || !connected) return;
+  AndroidBT.send(cmd);
+  addLog('>>> ' + cmd, 'info');
+}
+
+function onThr(v) {
+  document.getElementById('tVal').textContent = v;
+  clearTimeout(thrTimer);
+  thrTimer = setTimeout(() => send('T' + v), 40);
+}
+
+function addLog(m, c) {
+  const log = document.getElementById('log');
+  const d = document.createElement('div');
+  d.className = c || '';
+  d.textContent = m;
+  log.appendChild(d);
+  if (log.children.length > 100) log.removeChild(log.firstChild);
+  log.scrollTop = log.scrollHeight;
+}
+
+window.onload = () => setTimeout(loadDevices, 300);
+</script>
+</body>
+</html>
