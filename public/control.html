@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Drone Bench Test Controller</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #0d1117; color: #e6edf3; font-family: 'Segoe UI', Arial, sans-serif; padding: 14px; }
+  h1 { text-align: center; color: #58a6ff; margin-bottom: 12px; font-size: 1.3rem; }
+
+  .row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-bottom: 12px; }
+
+  .card {
+    background: #161b22; border: 1px solid #30363d; border-radius: 10px;
+    padding: 14px; flex: 1; min-width: 240px; max-width: 380px;
+  }
+  .card.full { max-width: 772px; flex-basis: 100%; }
+  .card h2 { font-size: 0.9rem; color: #8b949e; margin-bottom: 10px; border-bottom: 1px solid #21262d; padding-bottom: 6px; }
+
+  button {
+    padding: 10px 14px; border: none; border-radius: 6px; cursor: pointer;
+    font-size: 0.85rem; font-weight: bold; transition: opacity .15s;
+  }
+  button:hover { opacity: .85; }
+  button:disabled { opacity: .4; cursor: default; }
+
+  select {
+    width: 100%; padding: 8px 10px; border-radius: 6px; border: 1px solid #30363d;
+    background: #0d1117; color: #e6edf3; margin-bottom: 8px; font-size: 0.85rem;
+  }
+
+  .btn-connect  { background: #238636; color: #fff; width: 100%; margin-bottom: 8px; }
+  .btn-arm      { background: #1f6feb; color: #fff; flex: 1; }
+  .btn-disarm   { background: #da3633; color: #fff; flex: 1; }
+  .btn-cal      { background: #6e40c9; color: #fff; width: 100%; margin-top: 8px; }
+  .btn-motor    { background: #21262d; color: #e6edf3; border: 1px solid #388bfd; flex: 1; min-width: 60px; }
+  .btn-motor:hover { background: #388bfd22; }
+
+  .status-dot {
+    display: inline-block; width: 10px; height: 10px; border-radius: 50%;
+    background: #da3633; margin-left: 6px; vertical-align: middle;
+  }
+  .status-dot.on { background: #3fb950; }
+
+  /* Horizon */
+  #horizonWrap { position: relative; width: 150px; height: 150px; border-radius: 50%;
+    overflow: hidden; border: 3px solid #388bfd; margin: 0 auto 10px; }
+  #sky { position: absolute; width: 100%; height: 200%; background: #1a6fbd;
+    transform-origin: center top; }
+  #ground { position: absolute; bottom: 0; width: 100%; height: 50%; background: #7a4a1e; }
+  #hline { position: absolute; top: 50%; width: 100%; height: 2px; background: #fff; }
+  #crosshair { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+    width: 40px; height: 2px; background: #f0a500; }
+
+  .angle-row { display: flex; justify-content: space-between; font-size: 0.85rem; color: #8b949e; margin-top: 4px; }
+  .angle-val { color: #e6edf3; font-weight: bold; }
+
+  /* Throttle */
+  input[type=range] { width: 100%; accent-color: #388bfd; margin: 8px 0; height: 28px; }
+  .throttle-val { text-align: center; font-size: 1.5rem; font-weight: bold; color: #58a6ff; }
+
+  .note-box {
+    background: #0d1117; border: 1px solid #30363d; border-radius: 6px;
+    padding: 8px 10px; font-size: 0.78rem; color: #8b949e; line-height: 1.6; margin-top: 8px;
+  }
+  .note-box b { color: #e6edf3; }
+
+  /* Log */
+  #log {
+    background: #0d1117; border: 1px solid #21262d; border-radius: 6px;
+    height: 150px; overflow-y: auto; padding: 8px; font-family: monospace;
+    font-size: 0.75rem; line-height: 1.5;
+  }
+  .log-ok   { color: #3fb950; }
+  .log-err  { color: #f85149; }
+  .log-ang  { color: #8b949e; }
+  .log-info { color: #58a6ff; }
+
+  #statusBar { text-align: center; font-size: 0.85rem; color: #8b949e; margin-bottom: 12px; }
+</style>
+</head>
+<body>
+
+<h1>🚁 Drone Bench Test (USB & Bluetooth)</h1>
+
+<div id="statusBar">
+  <span class="status-dot" id="dot"></span>
+  <span id="statusTxt">غير متصل</span>
+  <span style="margin-right:12px" id="gpTxt">🎮 الذراع: غير متصل</span>
+</div>
+
+<div class="row">
+  <div class="card full">
+    <h2>الاتصال (USB أو بلوتوث HC-05/HC-06)</h2>
+    <label for="baudSel" style="font-size:.8rem;color:#8b949e;display:block;margin-bottom:4px">سرعة الاتصال (Baud Rate):</label>
+    <select id="baudSel">
+      <option value="9600" selected>9600 (البلوتوث HC-05 + USB)</option>
+      <option value="115200">115200 (USB سريع فقط)</option>
+    </select>
+    <button class="btn-connect" id="btnConnect" onclick="connectSerial()">🔌 توصيل (اختار COM النانو أو البلوتوث)</button>
+    <div class="row" style="margin:0">
+      <button class="btn-arm"    id="btnArm"    onclick="send('ARM')"    disabled>✅ ARM</button>
+      <button class="btn-disarm" id="btnDisarm" onclick="send('DISARM')" disabled>🛑 DISARM</button>
+    </div>
+    <button class="btn-cal" onclick="send('CAL')" id="btnCal" disabled>🔧 معايرة MPU</button>
+
+    <div class="note-box">
+      <b>💡 للاتصال بالبلوتوث من اللابتوب:</b> اقترن بـ HC-05 (كود <code>1234</code> أو <code>0000</code>) من إعدادات الويندوز، وبعدين اضغط <b>توصيل</b> واختار بورت الـ COM بتاع البلوتوث.<br>
+      <b>📱 للموبايل (Android):</b> متصفح الموبايل مش بيدعم HC-05 (لأنه Bluetooth Classic)، فحمّل تطبيق <b>Serial Bluetooth Terminal</b> وابعت نفس الأوامر (<code>ARM</code> / <code>TEST1</code> / <code>T50</code>).
+    </div>
+  </div>
+</div>
+
+<div class="row">
+  <!-- Horizon -->
+  <div class="card">
+    <h2>الأفق الاصطناعي</h2>
+    <div id="horizonWrap">
+      <div id="sky"></div>
+      <div id="ground"></div>
+      <div id="hline"></div>
+      <div id="crosshair"></div>
+    </div>
+    <div class="angle-row">
+      <span>Roll: <span class="angle-val" id="vRoll">0.0°</span></span>
+      <span>Pitch: <span class="angle-val" id="vPitch">0.0°</span></span>
+      <span>Yaw: <span class="angle-val" id="vYaw">0.0</span></span>
+    </div>
+  </div>
+
+  <!-- Throttle & Motors -->
+  <div class="card">
+    <h2>الثروتل (كل الموتورات)</h2>
+    <div class="throttle-val" id="thrVal">0</div>
+    <input type="range" id="slider" min="0" max="180" value="0"
+           oninput="onSlider(this.value)" disabled>
+    <div style="font-size:.75rem;color:#8b949e;text-align:center">لازم ARM أولاً — بدون مراوح!</div>
+
+    <h2 style="margin-top:12px">اختبار موتور منفرد (700ms)</h2>
+    <div class="row" style="margin:0;gap:6px">
+      <button class="btn-motor" id="bm1" onclick="send('TEST1')" disabled>M1 D3</button>
+      <button class="btn-motor" id="bm2" onclick="send('TEST2')" disabled>M2 D9</button>
+      <button class="btn-motor" id="bm3" onclick="send('TEST3')" disabled>M3 D10</button>
+      <button class="btn-motor" id="bm4" onclick="send('TEST4')" disabled>M4 D11</button>
+    </div>
+  </div>
+</div>
+
+<!-- Log -->
+<div class="row">
+  <div class="card full">
+    <h2>سجل التواصل <button onclick="document.getElementById('log').innerHTML=''" style="background:#21262d;color:#8b949e;padding:3px 10px;font-size:0.75rem;float:left">مسح</button></h2>
+    <div id="log"></div>
+  </div>
+</div>
+
+<script>
+let port, reader, writer;
+let buffer = '';
+let roll = 0, pitch = 0, yaw = 0;
+let lastGpThr = -1;
+
+async function connectSerial() {
+  if (!('serial' in navigator)) {
+    addLog('ERR: المتصفح لا يدعم Web Serial. افتح الصفحة في Chrome أو Edge على الكمبيوتر.', 'log-err');
+    return;
+  }
+  if (port) { disconnectSerial(); return; }
+  try {
+    const baudRate = parseInt(document.getElementById('baudSel').value, 10) || 9600;
+    port = await navigator.serial.requestPort();
+    await port.open({ baudRate });
+    writer = port.writable.getWriter();
+    setConnected(true);
+    addLog('متصل بسرعة ' + baudRate + ' baud', 'log-ok');
+    readLoop();
+  } catch(e) {
+    addLog('ERR: ' + e.message, 'log-err');
+  }
+}
+
+async function disconnectSerial() {
+  try { reader && await reader.cancel(); } catch(e){}
+  try { writer && writer.releaseLock(); } catch(e){}
+  try { port && await port.close(); } catch(e){}
+  port = null; writer = null; reader = null;
+  setConnected(false);
+}
+
+function setConnected(v) {
+  document.getElementById('dot').className = 'status-dot' + (v ? ' on' : '');
+  document.getElementById('statusTxt').textContent = v ? 'متصل ✓' : 'غير متصل';
+  document.getElementById('btnConnect').textContent = v ? '⏏ قطع الاتصال' : '🔌 توصيل (اختار COM النانو أو البلوتوث)';
+  ['btnArm','btnDisarm','btnCal','bm1','bm2','bm3','bm4'].forEach(id => {
+    document.getElementById(id).disabled = !v;
+  });
+  document.getElementById('slider').disabled = !v;
+}
+
+async function readLoop() {
+  reader = port.readable.getReader();
+  const dec = new TextDecoder();
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += dec.decode(value);
+      let nl;
+      while ((nl = buffer.indexOf('\n')) !== -1) {
+        const line = buffer.slice(0, nl).trim();
+        buffer = buffer.slice(nl + 1);
+        parseLine(line);
+      }
+    }
+  } catch(e) {}
+  try { reader.releaseLock(); } catch(e){}
+}
+
+function parseLine(line) {
+  if (line.startsWith('ANG:')) {
+    const p = line.slice(4).split(',');
+    roll  = parseFloat(p[0]) || 0;
+    pitch = parseFloat(p[1]) || 0;
+    yaw   = parseFloat(p[2]) || 0;
+    updateHorizon();
+    document.getElementById('vRoll').textContent  = roll.toFixed(1) + '°';
+    document.getElementById('vPitch').textContent = pitch.toFixed(1) + '°';
+    document.getElementById('vYaw').textContent   = yaw.toFixed(1);
+  } else if (line.startsWith('OK:')) {
+    addLog(line, 'log-ok');
+  } else if (line.startsWith('ERR:') || line.startsWith('WARN:')) {
+    addLog(line, 'log-err');
+  } else if (line.length > 0) {
+    addLog(line, 'log-info');
+  }
+}
+
+function updateHorizon() {
+  const sky = document.getElementById('sky');
+  sky.style.transform = `rotate(${-roll}deg) translateY(${pitch * 1.2}px)`;
+}
+
+async function send(cmd) {
+  if (!writer) return;
+  const enc = new TextEncoder();
+  await writer.write(enc.encode(cmd + '\n'));
+  addLog('>>> ' + cmd, 'log-info');
+}
+
+function onSlider(v) {
+  document.getElementById('thrVal').textContent = v;
+  send('T' + v);
+}
+
+// Gamepad (PS3 / Generic)
+window.addEventListener('gamepadconnected', (e) => {
+  document.getElementById('gpTxt').textContent = '🎮 الذراع: متصل (' + e.gamepad.id.slice(0,18) + ')';
+  addLog('تم توصيل ذراع التحكم!', 'log-ok');
+});
+window.addEventListener('gamepaddisconnected', () => {
+  document.getElementById('gpTxt').textContent = '🎮 الذراع: غير متصل';
+});
+
+setInterval(() => {
+  const gps = navigator.getGamepads ? navigator.getGamepads() : [];
+  const gp = gps[0];
+  if (!gp || !writer) return;
+  // Left stick Y (axes[1]): up is -1 -> throttle 0..180
+  let thr = Math.round(Math.max(0, -gp.axes[1]) * 180);
+  if (Math.abs(thr - lastGpThr) >= 4) {
+    lastGpThr = thr;
+    document.getElementById('slider').value = thr;
+    document.getElementById('thrVal').textContent = thr;
+    send('T' + thr);
+  }
+  if (gp.buttons[0] && gp.buttons[0].pressed) send('ARM');
+  if (gp.buttons[1] && gp.buttons[1].pressed) send('DISARM');
+}, 120);
+
+function addLog(msg, cls) {
+  const log = document.getElementById('log');
+  const d = document.createElement('div');
+  d.className = cls || '';
+  d.textContent = '[' + new Date().toLocaleTimeString() + '] ' + msg;
+  log.appendChild(d);
+  if (log.children.length > 200) log.removeChild(log.firstChild);
+  log.scrollTop = log.scrollHeight;
+}
+
+addLog('جاهز: افتح الصفحة في Chrome أو Edge واختر COM النانو أو البلوتوث (9600)', 'log-info');
+</script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Drone Bench — تحميل التطبيق</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #0d1117; color: #e6edf3; font-family: 'Segoe UI', Arial, sans-serif;
+    min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 18px;
+  }
+  .box {
+    background: #161b22; border: 1px solid #30363d; border-radius: 14px;
+    padding: 24px; max-width: 440px; width: 100%; text-align: center;
+  }
+  .icon { font-size: 3rem; margin-bottom: 10px; }
+  h1 { color: #58a6ff; font-size: 1.4rem; margin-bottom: 8px; }
+  p.sub { color: #8b949e; font-size: 0.9rem; margin-bottom: 20px; line-height: 1.5; }
+  .btn-dl {
+    display: block; width: 100%; padding: 15px 18px; border-radius: 10px;
+    background: #238636; color: #fff; text-decoration: none;
+    font-size: 1.05rem; font-weight: bold; margin-bottom: 12px;
+    transition: opacity .15s;
+  }
+  .btn-dl:hover { opacity: .88; }
+  .btn-web {
+    display: block; width: 100%; padding: 11px 16px; border-radius: 10px;
+    background: #21262d; border: 1px solid #388bfd; color: #e6edf3;
+    text-decoration: none; font-size: 0.9rem; font-weight: bold; margin-bottom: 18px;
+  }
+  .steps {
+    text-align: right; background: #0d1117; border: 1px solid #21262d;
+    border-radius: 10px; padding: 14px; font-size: 0.85rem; color: #8b949e; line-height: 1.8;
+  }
+  .steps b { color: #e6edf3; }
+</style>
+</head>
+<body>
+  <div class="box">
+    <div class="icon">🚁</div>
+    <h1>Drone Bench Controller</h1>
+    <p class="sub">تطبيق أندرويد للتحكم بالدرون واختبار الـ MPU-6050 والموتورات مباشرة عبر بلوتوث HC-05 / HC-06</p>
+
+    <a class="btn-dl" href="/DroneBench.apk" download="DroneBench.apk">📲 تحميل تطبيق الأندرويد (APK)</a>
+    <a class="btn-web" href="/control.html">💻 فتح لوحة التحكم للكمبيوتر (USB / بلوتوث)</a>
+
+    <div class="steps">
+      <b>خطوات التشغيل على الموبايل:</b><br>
+      1. اضغط <b>تحميل تطبيق الأندرويد</b> وثبّت الملف.<br>
+      2. اقترن بـ <b>HC-05</b> من إعدادات بلوتوث الموبايل (كود <code>1234</code> أو <code>0000</code>).<br>
+      3. افتح التطبيق ← اختار <b>HC-05</b> ← اضغط <b>اتصال</b>.
+    </div>
+  </div>
+</body>
+</html>

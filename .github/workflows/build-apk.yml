@@ -3,7 +3,12 @@ name: Build Android APK
 on:
   push:
     branches: [ main, master ]
+    paths-ignore:
+      - 'public/DroneBench.apk'
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -26,7 +31,16 @@ jobs:
       - name: Build Debug APK
         run: gradle assembleDebug
 
-      - name: Upload APK
+      - name: Publish APK to public folder
+        run: |
+          mkdir -p public
+          cp app/build/outputs/apk/debug/app-debug.apk public/DroneBench.apk
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/DroneBench.apk
+          git diff --staged --quiet || (git commit -m "Update DroneBench.apk [skip ci]" && git push)
+
+      - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: DroneBench-APK
