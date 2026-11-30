@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Drone Bench — تحميل التطبيق</title>
+<title>Drone Bench Pro — تحميل التطبيق والفريم</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
@@ -16,22 +16,25 @@
   }
   .icon { font-size: 3rem; margin-bottom: 10px; }
   h1 { color: #58a6ff; font-size: 1.4rem; margin-bottom: 8px; }
-  p.sub { color: #8b949e; font-size: 0.9rem; margin-bottom: 20px; line-height: 1.5; }
+  p.sub { color: #8b949e; font-size: 0.9rem; margin-bottom: 18px; line-height: 1.5; }
   .btn-dl {
     display: block; width: 100%; padding: 15px 18px; border-radius: 10px;
     background: #238636; color: #fff; text-decoration: none;
-    font-size: 1.05rem; font-weight: bold; margin-bottom: 12px;
-    transition: opacity .15s;
+    font-size: 1.02rem; font-weight: bold; margin-bottom: 10px;
   }
-  .btn-dl:hover { opacity: .88; }
+  .btn-stl {
+    display: block; width: 100%; padding: 12px 16px; border-radius: 10px;
+    background: #1f6feb; color: #fff; text-decoration: none;
+    font-size: 0.92rem; font-weight: bold; margin-bottom: 10px;
+  }
   .btn-web {
     display: block; width: 100%; padding: 11px 16px; border-radius: 10px;
     background: #21262d; border: 1px solid #388bfd; color: #e6edf3;
-    text-decoration: none; font-size: 0.9rem; font-weight: bold; margin-bottom: 18px;
+    text-decoration: none; font-size: 0.9rem; font-weight: bold; margin-bottom: 16px;
   }
   .steps {
     text-align: right; background: #0d1117; border: 1px solid #21262d;
-    border-radius: 10px; padding: 14px; font-size: 0.85rem; color: #8b949e; line-height: 1.8;
+    border-radius: 10px; padding: 14px; font-size: 0.84rem; color: #8b949e; line-height: 1.8;
   }
   .steps b { color: #e6edf3; }
 </style>
@@ -39,17 +42,20 @@
 <body>
   <div class="box">
     <div class="icon">🚁</div>
-    <h1>Drone Bench Controller</h1>
-    <p class="sub">تطبيق أندرويد للتحكم بالدرون واختبار الـ MPU-6050 والموتورات مباشرة عبر بلوتوث HC-05 / HC-06</p>
+    <h1>Drone Bench Pro (3D)</h1>
+    <p class="sub">تطبيق أندرويد بالدرون الـ 3D الحقيقي وسرعة بلوتوث عالية + ملف الفريم المصمم لكل القطع</p>
 
     <a class="btn-dl" href="/DroneBench.apk" download="DroneBench.apk">📲 تحميل تطبيق الأندرويد (APK)</a>
-    <a class="btn-web" href="/control.html">💻 فتح لوحة التحكم للكمبيوتر (USB / بلوتوث)</a>
+    <a class="btn-stl" href="/frame_7mm_pro.stl" download="frame_7mm_pro.stl">🖨️ تحميل ملف الطباعة الجديد (STL)</a>
+    <a class="btn-web" href="/control.html">💻 فتح لوحة التحكم للكمبيوتر</a>
 
     <div class="steps">
-      <b>خطوات التشغيل على الموبايل:</b><br>
-      1. اضغط <b>تحميل تطبيق الأندرويد</b> وثبّت الملف.<br>
-      2. اقترن بـ <b>HC-05</b> من إعدادات بلوتوث الموبايل (كود <code>1234</code> أو <code>0000</code>).<br>
-      3. افتح التطبيق ← اختار <b>HC-05</b> ← اضغط <b>اتصال</b>.
+      <b>أماكن القطع في الفريم الجديد:</b><br>
+      • <b>الأمام:</b> مكان الـ MPU-6050 + سهم المقدمة<br>
+      • <b>الوسط:</b> سرير Arduino Nano بفتحة USB<br>
+      • <b>الخلف:</b> مكان البلوتوث HC-05<br>
+      • <b>على كل ذراع:</b> منصة مخصصة للموسفت والمقاومات<br>
+      • <b>تحت الوسط:</b> حاضنة البطارية 3.7V
     </div>
   </div>
 </body>
